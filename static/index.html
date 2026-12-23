@@ -1,0 +1,147 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>AI Tutor</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 720px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    #log {
+      border: 1px solid #ccc;
+      min-height: 300px;
+      max-height: 55vh;
+      overflow-y: auto;
+      padding: .5rem;
+    }
+
+    .u {
+      color: #036;
+      margin: .5rem 0;
+    }
+
+    .a {
+      background: #f4f4f4;
+      padding: .5rem;
+      margin: .5rem 0;
+      white-space: pre-wrap;
+    }
+
+    img {
+      max-width: 100%;
+      max-height: 260px;
+      display: block;
+      margin-top: .5rem;
+    }
+
+    .err {
+      color: #b00;
+    }
+  </style>
+</head>
+<body>
+  <h2>AI Tutor</h2>
+
+  <p>
+    <input type="file" id="f" accept="application/pdf">
+    <button id="up">Upload</button>
+    <span id="st"></span>
+  </p>
+
+  <div id="log"></div>
+
+  <p>
+    <input id="q" size="60" placeholder="Ask a question..." disabled>
+    <button id="go" disabled>Send</button>
+  </p>
+
+  <script>
+    let topic = null;
+
+    const $ = id => document.getElementById(id);
+    const log = $('log');
+
+    function add(cls, html) {
+      const d = document.createElement('div');
+      d.className = cls;
+      d.innerHTML = html;
+      log.appendChild(d);
+      log.scrollTop = log.scrollHeight;
+      return d;
+    }
+
+    // IMPORTANT: LLM output is untrusted text. Escape it before putting it in innerHTML (XSS).
+    const esc = s => s.replace(/[&<>"]/g, c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;'
+    }[c]));
+
+    $('up').onclick = async () => {
+      const f = $('f').files[0];
+      if (!f) {
+        $('st').textContent = 'Choose a PDF first';
+        return;
+      }
+
+      $('up').disabled = true;
+      $('st').textContent = 'Processing... (embedding chunks, can take a minute)';
+
+      const fd = new FormData();
+      fd.append('file', f);
+
+      try {
+        const r = await fetch('/upload', { method: 'POST', body: fd });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.detail || r.status);
+
+        topic = j.topicId;
+        $('st').textContent = `Ready: ${j.pages} pages, ${j.chunks} chunks`;
+        $('q').disabled = $('go').disabled = false;
+      } catch (e) {
+        $('st').innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+      }
+
+      $('up').disabled = false;
+    };
+
+    async function send() {
+      const q = $('q').value.trim();
+      if (!q || !topic) return;
+
+      $('q').value = '';
+      $('go').disabled = true;
+      add('u', '<b>You:</b> ' + esc(q));
+      const w = add('a', 'Thinking...');
+
+      try {
+        const r = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topicId: topic, question: q })
+        });
+        const j = await r.json();
+        if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'Invalid request');
+
+        w.innerHTML = esc(j.answer) + (j.image
+          ? `<img src="${j.image.url}" alt="${esc(j.image.title)}"><small>${esc(j.image.title)}</small>`
+          : '');
+      } catch (e) {
+        w.innerHTML = '<span class="err">Error: ' + esc(e.message) + '</span>';
+      }
+
+      $('go').disabled = false;
+    }
+
+    $('go').onclick = send;
+    $('q').onkeydown = e => {
+      if (e.key === 'Enter') send();
+    };
+  </script>
+</body>
+</html>

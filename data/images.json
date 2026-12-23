@@ -1,0 +1,44 @@
+[
+  {
+    "id": "img_001",
+    "filename": "SchoolBellVibration.png",
+    "title": "School Bell Vibration",
+    "keywords": ["vibration", "bell", "sound", "produce"],
+    "description": "A school bell producing sound through vibration when struck."
+  },
+  {
+    "id": "img_002",
+    "filename": "VibrationOfRubberBand.png",
+    "title": "Vibration of Rubber Band",
+    "keywords": ["rubber band", "pluck", "vibration", "sound"],
+    "description": "A stretched rubber band vibrating when plucked to produce sound."
+  },
+  {
+    "id": "img_003",
+    "filename": "VocalCordsDiagram.png",
+    "title": "Vocal Cords Diagram",
+    "keywords": ["vocal cords", "voice", "speech", "human"],
+    "description": "Diagram showing human vocal cords producing voice and sound."
+  },
+  {
+    "id": "img_004",
+    "filename": "MusicalInstrumentsVibrationChart.png",
+    "title": "Musical Instruments Vibration Chart",
+    "keywords": ["string", "membrane", "sitar", "drum", "musical instruments"],
+    "description": "Chart showing which parts of instruments like sitar or drum vibrate to create sound."
+  },
+  {
+    "id": "img_005",
+    "filename": "CompressionAndRefraction.png",
+    "title": "Compression and Rarefaction",
+    "keywords": ["compression", "rarefaction", "pressure", "wave"],
+    "description": "Illustration of compression and rarefaction regions in a sound wave."
+  },
+  {
+    "id": "img_006",
+    "filename": "ReflectionOfSound.png",
+    "title": "Reflection of Sound",
+    "keywords": ["reflection", "echo", "sound"],
+    "description": "Diagram demonstrating the reflection of sound and echo formation."
+  }
+]
